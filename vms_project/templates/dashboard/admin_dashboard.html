@@ -1,0 +1,70 @@
+<!-- templates/dashboard/admin_dashboard.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+  <div class="col-md-3">
+    <div class="list-group">
+      <a class="list-group-item list-group-item-action" href="{% url 'dashboard:department_list' %}">Departments</a>
+      <a class="list-group-item list-group-item-action" href="{% url 'dashboard:jobrole_list' %}">Job Roles</a>
+      <a class="list-group-item list-group-item-action" href="{% url 'dashboard:visittype_list' %}">Visit Types</a>
+      <a class="list-group-item list-group-item-action" href="{% url 'dashboard:mailtemplate_list' %}">Mail Templates</a>
+      <a class="list-group-item list-group-item-action" href="{% url 'dashboard:employee_list' %}">Employees</a>
+      <a class="list-group-item list-group-item-action" href="{% url 'dashboard:security_user_list' %}">Security Users</a>
+    </div>
+  </div>
+
+  <div class="col-md-9">
+    <h2>Admin Dashboard</h2>
+    <div class="row g-3">
+      <div class="col-md-3">
+        <a href="{% url 'dashboard:visitor_list' %}" class="text-decoration-none">
+          <div class="card p-3 text-center">
+            <div class="small">Total Visitors</div>
+            <div class="h3">{{ total }}</div>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-md-3">
+        <a href="{% url 'dashboard:visitor_list_by_status' 'pending' %}" class="text-decoration-none">
+          <div class="card p-3 text-center">
+            <div class="small">Pending</div>
+            <div class="h3">{{ pending }}</div>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-md-3">
+        <a href="{% url 'dashboard:visitor_list_by_status' 'approved' %}" class="text-decoration-none">
+          <div class="card p-3 text-center">
+            <div class="small">Approved</div>
+            <div class="h3">{{ approved }}</div>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-md-3">
+        <a href="{% url 'dashboard:employee_list' %}" class="text-decoration-none">
+          <div class="card p-3 text-center">
+            <div class="small">Employees</div>
+            <div class="h3">{{ employees_count }}</div>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-md-3 mt-3">
+        <a href="{% url 'dashboard:security_user_list' %}" class="text-decoration-none">
+          <div class="card p-3 text-center">
+            <div class="small">Security Users</div>
+            <div class="h3">{{ security_count }}</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <a class="btn btn-outline-secondary" href="{% url 'dashboard:export_visitors' %}">Export Visitors CSV</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

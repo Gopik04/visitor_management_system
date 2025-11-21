@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Scan QR</h3>
+<div id="reader" style="width:500px"></div>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script>
+function onScanSuccess(decodedText, decodedResult) {
+  fetch("{% url 'security:verify_qr' %}", {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','X-CSRFToken':'{{ csrf_token }}'},
+    body: JSON.stringify({uuid: decodedText})
+  }).then(r => r.json()).then(data=>{
+    if(data.ok && data.redirect){
+      window.location.href = data.redirect;
+    } else alert('Visitor not found');
+  });
+}
+var html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 });
+html5QrcodeScanner.render(onScanSuccess);
+</script>
+{% endblock %}

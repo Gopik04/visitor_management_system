@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>{% if is_new %}Add Mail Template{% else %}Edit Mail Template{% endif %}</h3>
+
+<form method="post" class="mb-3">{% csrf_token %}
+  <div class="mb-3">
+    <label class="form-label">Key (unique)</label>
+    {{ form.key.errors }}
+    {{ form.key }}
+    <div class="form-text">Unique identifier used in code, e.g. <code>otp_email</code></div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Title</label>
+    {{ form.title.errors }}
+    {{ form.title }}
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Subject</label>
+    {{ form.subject.errors }}
+    {{ form.subject }}
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Body</label>
+    {{ form.body.errors }}
+    {{ form.body }}
+    <div class="form-text">You may include placeholders like {% verbatim %}{{visitor_name}}{% endverbatim %} in the body.</div>
+  </div>
+
+  <div>
+    <button class="btn btn-primary" type="submit">Save</button>
+    <a class="btn btn-secondary" href="{% url 'dashboard:mailtemplate_list' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

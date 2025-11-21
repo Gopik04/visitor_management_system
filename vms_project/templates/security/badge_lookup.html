@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Badge Lookup</h3>
+<form method="post">{% csrf_token %}
+  <div class="input-group mb-3">
+    <input name="badge_id" class="form-control" placeholder="Enter Badge ID">
+    <button class="btn btn-primary">Lookup</button>
+  </div>
+</form>
+
+{% if visit %}
+  <div class="card p-3">
+    <h5>{{ visit.full_name }}</h5>
+    <p>{{ visit.email }} | {{ visit.phone }}</p>
+    <a class="btn btn-success" href="{% url 'security:checkin' visit.id %}">Check In</a>
+    <a class="btn btn-warning" href="{% url 'security:checkout' visit.id %}">Check Out</a>
+  </div>
+{% endif %}
+{% endblock %}

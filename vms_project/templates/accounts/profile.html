@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Profile</h3>
+<div class="card p-3">
+  <p><strong>Username:</strong> {{ user.username }}</p>
+  <p><strong>Email:</strong> {{ user.email }}</p>
+  <p><strong>Role:</strong>
+    {% if user.is_superuser %}
+      Admin (superuser)
+    {% else %}
+      {{ user.role|default:"Not set" }}
+    {% endif %}
+  </p>
+</div>
+{% endblock %}

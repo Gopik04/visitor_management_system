@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Security Dashboard</h3>
+<div class="row">
+  <div class="col-md-4">
+    <div class="card p-3">
+      <h5>Total today</h5>
+      <p>{{ counts.total }}</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3">
+      <h5>Checked in</h5>
+      <p>{{ counts.checked_in }}</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3">
+      <h5>Awaiting</h5>
+      <p>{{ counts.awaiting }}</p>
+    </div>
+  </div>
+</div>
+
+<h4 class="mt-4">Today's Visitors</h4>
+<table class="table">
+  <thead><tr><th>Name</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for v in todays %}
+    <tr>
+      <td>{{ v.full_name }}</td>
+      <td>{{ v.visit_time }}</td>
+      <td>{{ v.status }}</td>
+      <td>
+        <a class="btn btn-sm btn-primary" href="{% url 'security:badge_detail' v.id %}">View</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No visitors</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<div class="mt-3">
+  <a class="btn btn-outline-secondary" href="{% url 'security:scan_qr' %}">Scan QR</a>
+  <a class="btn btn-outline-secondary" href="{% url 'security:badge_lookup' %}">Lookup by Badge</a>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+<!-- templates/dashboard/visitor_list.html -->
+{% extends "base.html" %}
+{% block content %}
+<h3>{{ title }}</h3>
+<table class="table">
+  <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Visit Date</th><th>Visit Time</th><th>Whom</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for v in visits %}
+    <tr>
+      <td>{{ v.full_name }}</td>
+      <td>{{ v.email }}</td>
+      <td>{{ v.phone }}</td>
+      <td>{{ v.visit_date }}</td>
+      <td>{{ v.visit_time }}</td>
+      <td>
+        {% if v.whom_to_meet_employee %}
+          {{ v.whom_to_meet_employee.name }}
+        {% elif v.whom_to_meet %}
+          {{ v.whom_to_meet.get_full_name }}
+        {% else %}
+          -
+        {% endif %}
+      </td>
+      <td>{{ v.status }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

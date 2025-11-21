@@ -1,0 +1,7 @@
+Django>=4.2,<5
+djangorestframework>=3.14
+Pillow>=9.0
+qrcode>=7.3
+django-crispy-forms>=2.1
+psycopg2-binary>=2.9     # if using PostgreSQL
+python-dotenv>=1.0.0     # optional for env vars

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="alert alert-warning">
+  <h4>Already processed</h4>
+  <p>This request has already been {{ visit.status }}. Badge/Details: {{ visit.badge_id }}</p>
+</div>
+{% endblock %}

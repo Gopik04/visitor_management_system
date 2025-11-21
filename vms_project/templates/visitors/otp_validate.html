@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Enter OTP</h3>
+{% if message %}<div class="alert alert-danger">{{ message }}</div>{% endif %}
+
+{% comment %} Show OTP in dev when session has DEV_LAST_OTP {% endcomment %}
+{% if request.session.DEV_LAST_OTP %}
+  <div class="alert alert-info">
+    <strong>Dev OTP (visible because DEBUG=True):</strong> {{ request.session.DEV_LAST_OTP }}
+  </div>
+{% endif %}
+
+<form method="post">{% csrf_token %}
+  <div class="mb-3">
+    <label>OTP</label>
+    <input type="text" name="otp" class="form-control" required>
+  </div>
+  <button class="btn btn-primary" type="submit">Validate</button>
+</form>
+{% endblock %}

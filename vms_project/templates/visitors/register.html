@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Register Visit</h3>
+
+{% if form.non_field_errors %}
+  <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+{% endif %}
+{% if form.errors %}
+  <div class="alert alert-danger"><strong>Please fix the highlighted errors below.</strong></div>
+{% endif %}
+
+<form id="visitForm" method="post" novalidate>
+  {% csrf_token %}
+
+  <div class="mb-3">
+    <label>Full name</label>
+    {{ form.full_name.errors }}
+    {{ form.full_name }}
+  </div>
+
+  <div class="mb-3">
+    <label>Email</label>
+    {{ form.email.errors }}
+    {{ form.email }}
+  </div>
+
+  <div class="mb-3">
+    <label>Phone</label>
+    {{ form.phone.errors }}
+    {{ form.phone }}
+  </div>
+
+  <div class="mb-3">
+    <label>Visit type</label>
+    {{ form.visit_type }}
+  </div>
+
+  <div class="mb-3">
+    <label>Visit date</label>
+    {{ form.visit_date }}
+  </div>
+
+  <div class="mb-3">
+    <label>Visit time</label>
+    {{ form.visit_time }}
+  </div>
+
+  <div class="mb-3">
+    <label>Department</label>
+    {{ form.department }}
+    <div class="form-text">Select department first to load employees.</div>
+  </div>
+
+  <div class="mb-3">
+    <label>Whom to meet</label>
+    <select id="id_whom_to_meet_employee" name="whom_to_meet_employee" class="form-select">
+      <option value="">{{ form.fields.whom_to_meet_employee.empty_label|default:"Please choose department first" }}</option>
+    </select>
+    <div class="form-text">Employee name (job role shown in parentheses)</div>
+  </div>
+
+  <div class="mb-3">
+    <label>Purpose</label>
+    {{ form.purpose }}
+  </div>
+
+  <!-- Camera UI -->
+  <div class="mb-3">
+    <label>Photo (camera only)</label><br>
+    <button id="openCameraBtn" type="button" class="btn btn-outline-primary mb-2">Open Camera</button>
+
+    <div id="video-wrapper" style="display:none;">
+      <video id="preview" width="320" height="240" autoplay playsinline></video>
+      <canvas id="canvas" width="320" height="240" style="display:none;"></canvas>
+      <div class="mt-2">
+        <button id="captureBtn" type="button" class="btn btn-success">Capture</button>
+        <button id="closeCameraBtn" type="button" class="btn btn-secondary">Close Camera</button>
+      </div>
+    </div>
+
+    <div id="preview-area" style="margin-top:10px; display:none;">
+      <h6>Captured photo</h6>
+      <img id="capturedImage" src="" alt="captured" style="max-width:320px; border:1px solid #ddd;">
+      <div class="mt-2">
+        <button id="recaptureBtn" type="button" class="btn btn-warning">Re-capture</button>
+        <button id="removePhoto" type="button" class="btn btn-danger">Remove Photo</button>
+      </div>
+    </div>
+
+    {{ form.photo }}
+    <div class="form-text">Camera will close automatically after capture.</div>
+  </div>
+
+  <div class="mt-3">
+    <button id="submitBtn" class="btn btn-primary" type="submit">Submit</button>
+  </div>
+</form>
+
+<script>
+// AJAX to load employees by department
+document.addEventListener('DOMContentLoaded', function(){
+  const deptSelect = document.getElementById('id_department');
+  const empSelect = document.getElementById('id_whom_to_meet_employee');
+  const submitBtn = document.getElementById('submitBtn');
+
+  function clearEmployees(){
+    empSelect.innerHTML = '<option value="">Please choose department first</option>';
+  }
+
+  function setEmployees(list){
+    empSelect.innerHTML = '<option value="">-- Select employee --</option>';
+    list.forEach(e => {
+      const opt = document.createElement('option');
+      opt.value = e.id;
+      // show name (job role)
+      const txt = e.name + (e.designation ? (' (' + e.designation + ')') : '');
+      opt.textContent = txt;
+      empSelect.appendChild(opt);
+    });
+  }
+
+  deptSelect && deptSelect.addEventListener('change', function(){
+    const id = this.value;
+    if(!id){
+      clearEmployees();
+      return;
+    }
+    fetch('/dashboard/employees/by-dept/' + id + '/')
+      .then(r => r.json())
+      .then(data => {
+        if(data.ok){
+          setEmployees(data.employees);
+        } else {
+          clearEmployees();
+        }
+      }).catch(err => {
+        console.error(err);
+        clearEmployees();
+      });
+  });
+
+  // disable submission if no employee selected (if form requires)
+  document.getElementById('visitForm').addEventListener('submit', function(e){
+    const val = empSelect.value;
+    if(!val){
+      // allow submit if you want to permit no-employee visits; otherwise block
+      const allowWithout = false; // set true to allow
+      if(!allowWithout){
+        e.preventDefault();
+        alert('Please select an employee to meet.');
+      }
+    }
+  });
+});
+
+// Camera logic: open only on button click, close after capture automatically
+(function(){
+  let stream = null;
+  const openCameraBtn = document.getElementById('openCameraBtn');
+  const closeCameraBtn = document.getElementById('closeCameraBtn');
+  const videoWrapper = document.getElementById('video-wrapper');
+  const previewVideo = document.getElementById('preview');
+  const canvas = document.getElementById('canvas');
+  const captureBtn = document.getElementById('captureBtn');
+  const previewArea = document.getElementById('preview-area');
+  const capturedImage = document.getElementById('capturedImage');
+  const recaptureBtn = document.getElementById('recaptureBtn');
+  const removePhoto = document.getElementById('removePhoto');
+  const photoInput = document.getElementById('id_photo');
+
+  async function startCamera(){
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      previewVideo.srcObject = stream;
+      videoWrapper.style.display = 'block';
+    }catch(e){
+      alert('Unable to open camera. Please allow camera permission.');
+      console.error(e);
+    }
+  }
+
+  function stopCamera(){
+    if(stream){
+      stream.getTracks().forEach(t => t.stop());
+      stream = null;
+    }
+    previewVideo.srcObject = null;
+    videoWrapper.style.display = 'none';
+  }
+
+  openCameraBtn.addEventListener('click', startCamera);
+  closeCameraBtn.addEventListener('click', stopCamera);
+
+  captureBtn.addEventListener('click', function(){
+    canvas.getContext('2d').drawImage(previewVideo, 0, 0, canvas.width, canvas.height);
+    const dataURL = canvas.toDataURL('image/png');
+    capturedImage.src = dataURL;
+    previewArea.style.display = 'block';
+    // save to hidden input
+    photoInput.value = dataURL;
+    // stop camera automatically after capture
+    stopCamera();
+  });
+
+  recaptureBtn.addEventListener('click', function(){
+    // clear previous photo and reopen camera
+    photoInput.value = '';
+    capturedImage.src = '';
+    previewArea.style.display = 'none';
+    startCamera();
+  });
+
+  removePhoto.addEventListener('click', function(){
+    photoInput.value = '';
+    capturedImage.src = '';
+    previewArea.style.display = 'none';
+  });
+
+  window.addEventListener('beforeunload', function(){ stopCamera(); });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+  <div class="col-md-8">
+    <h2>Visitor Registration</h2>
+    <p>Click below to register your visit.</p>
+
+    <!-- Register Visit Button -->
+    <a class="btn btn-success" href="{% url 'visitors:visit_register' %}">Register Visit</a>
+
+    <!-- Admin Dashboard Button -->
+    {% if user.is_authenticated %}
+      {% if user.is_superuser or user.role == 'admin' %}
+        <a id="adminDashLink" class="btn btn-outline-primary ms-2"
+           href="/dashboard/"
+           onclick="window.location.href='/dashboard/';">
+           Admin Dashboard
+        </a>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  <!-- RIGHT SIDE PROFILE IMAGE / NAME -->
+  <div class="col-md-4 text-end">
+    {% if user.is_authenticated %}
+
+      {% if user.photo %}
+        <img src="{{ user.photo.url }}" class="rounded-circle" style="width:40px" alt="profile">
+      {% else %}
+        {{ user.get_full_name|default:user.username }}
+      {% endif %}
+
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

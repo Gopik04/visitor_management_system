@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Job Roles</h3>
+  <a class="btn btn-primary" href="{% url 'dashboard:jobrole_add' %}">Add Job Role</a>
+</div>
+
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Description</th>
+      <th style="width:160px">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in items %}
+      <tr>
+        <td>{{ item.name }}</td>
+        <td>{{ item.description|linebreaksbr }}</td>
+        <td>
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard:jobrole_edit' item.pk %}">Edit</a>
+          <form method="post" action="{% url 'dashboard:jobrole_delete' item.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-danger" type="submit" onclick="return confirm('Delete this job role?');">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="3" class="text-center">No job roles yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Delete Visit Type</h3>
+<p>Are you sure you want to delete <strong>{{ item.name }}</strong>?</p>
+
+<form method="post">{% csrf_token %}
+  <button class="btn btn-danger" type="submit">Yes, delete</button>
+  <a class="btn btn-secondary" href="{% url 'dashboard:visittype_list' %}">Cancel</a>
+</form>
+{% endblock %}

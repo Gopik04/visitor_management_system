@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Add Security User</h3>
+<form method="post">{% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-primary" type="submit">Create</button>
+  <a class="btn btn-secondary" href="{% url 'dashboard:security_user_list' %}">Cancel</a>
+</form>
+{% endblock %}
